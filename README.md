@@ -30,7 +30,7 @@ Built with a fast React interface, a native Tauri shell, and backend-side upload
 
 **Media Uploader** is a native desktop application designed to move media files into the BudgetFlix upload pipeline.
 
-The current version focuses on a simple, direct upload flow: choose a local video path, provide a title and type, authenticate with the deployment password, upload the file through SFTP, then register the upload job through the backend API.
+The current version focuses on a simple, direct upload flow: choose or drag in a local video path, provide or auto-fill a title from metadata, authenticate with the deployment password, upload the file through SFTP, then register the upload job through the backend API.
 
 The project is still in early development, but it is structured as the foundation for a larger media operations tool with dashboards, queues, automation, monitoring, and processing features.
 
@@ -40,8 +40,10 @@ The project is still in early development, but it is structured as the foundatio
 
 - Runs as a native desktop app through **Tauri 2**
 - Provides a React-based upload form
-- Accepts local media file paths
+- Accepts local media file paths through manual input or drag-and-drop
+- Searches and attaches media metadata
 - Uploads videos to a remote SFTP inbox
+- Downloads and uploads the selected poster as `poster.jpg`
 - Creates unique upload job IDs
 - Sends upload metadata to the BudgetFlix API
 - Uses a Rust command layer for desktop/backend integration
@@ -59,6 +61,7 @@ The project is still in early development, but it is structured as the foundatio
 | Native/backend layer | Rust |
 | Upload transport | SFTP / SSH |
 | API communication | Reqwest |
+| Runtime configuration | Environment variables |
 | Future services | Go |
 
 ---
@@ -74,6 +77,7 @@ media-uploader/
 |   |   +-- MovieForm.tsx
 |   +-- layout/
 |   +-- components/
+|   |   +-- upload/
 +-- src-tauri/
 |   +-- src/
 |   |   +-- lib.rs
@@ -82,6 +86,7 @@ media-uploader/
 |   +-- Cargo.toml
 |   +-- tauri.conf.json
 +-- public/
++-- .env.sample
 +-- package.json
 +-- README.md
 ```
@@ -102,6 +107,28 @@ media-uploader/
 ```bash
 npm install
 ```
+
+### Configure Environment
+
+Copy the sample file and fill in the values for your deployment:
+
+```bash
+cp .env.sample .env
+```
+
+Required variables:
+
+| Variable | Description |
+| --- | --- |
+| `BUDGETFLIX_SFTP_HOST` | SFTP host used by the native upload command |
+| `BUDGETFLIX_SFTP_PORT` | SFTP port, usually `22` |
+| `BUDGETFLIX_SFTP_USERNAME` | SFTP username |
+| `BUDGETFLIX_REMOTE_INBOX_DIR` | Remote inbox base directory where job folders are created |
+| `BUDGETFLIX_POSTER_FILE_NAME` | Poster filename uploaded into the job folder, expected as `poster.jpg` |
+| `BUDGETFLIX_UPLOAD_API_URL` | Backend upload registration endpoint |
+| `VITE_BUDGETFLIX_API_BASE_URL` | Frontend development proxy target for `/api` requests |
+
+The real `.env` file is intentionally ignored by git. Commit only `.env.sample`.
 
 ### Run Frontend Development Server
 
@@ -144,18 +171,19 @@ npm run tauri build
 
 ```mermaid
 flowchart LR
-    A["User enters video details"] --> B["React form calls Tauri command"]
-    B --> C["Rust creates upload job ID"]
-    C --> D["File is uploaded through SFTP"]
-    D --> E["Metadata is sent to BudgetFlix API"]
-    E --> F["Upload job is ready for processing"]
+    A["User selects metadata"] --> B["Save name is auto-filled"]
+    B --> C["User drops or enters video path"]
+    C --> D["React form calls Tauri command"]
+    D --> E["Rust reads environment configuration"]
+    E --> F["Video and poster are uploaded through SFTP"]
+    F --> G["Metadata is sent to BudgetFlix API"]
+    G --> H["Upload job is ready for processing"]
 ```
 
 ---
 
 ## Roadmap
 
-- Drag-and-drop media selection
 - Upload progress tracking
 - Better validation and error feedback
 - Queue view for multiple upload jobs
