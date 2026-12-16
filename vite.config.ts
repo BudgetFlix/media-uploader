@@ -29,6 +29,11 @@ export default defineConfig(async ({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        "/stream": {
+          target: apiBaseUrl,
+          changeOrigin: true,
+          secure: false,
+        },
       },
 
       port: isTauri ? 1420 : 5173,
