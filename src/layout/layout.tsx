@@ -1,12 +1,14 @@
 import SideBar from "@/components/SideBar";
+import UploadStatus from "@/components/UploadStatus";
 import { Outlet } from "react-router-dom";
 
 export default function Layout() {
   return (
-    <main className="min-h-screen bg-base-100 text-base-content">
+    <div className="min-h-screen bg-base-200 text-base-content">
       <SideBar>
+        <UploadStatus />
         <Outlet />
       </SideBar>
-    </main>
+    </div>
   );
 }

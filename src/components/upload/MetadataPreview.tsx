@@ -1,52 +1,62 @@
-import { Film, ImageOff } from "lucide-react";
+import { Film } from "lucide-react";
+import { Panel, PanelHeader } from "@/components/ui/Panel";
+import { PosterImage } from "@/components/ui/PosterImage";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { formatReleaseDate } from "@/utils/format";
 import { UploadMetadataProps } from "./types";
 
 export function MetadataPreview({ metadata }: UploadMetadataProps) {
-    return (
-        <div className="rounded-md border border-base-300 bg-base-100 p-5 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-md bg-accent/10 text-accent">
-                    <Film className="size-5" />
-                </div>
-                <div>
-                    <h2 className="text-base font-semibold">Kivalasztott metadata</h2>
-                    <p className="text-sm text-base-content/60">A poster mindig poster.jpg neven kerul fel.</p>
-                </div>
-            </div>
+  const releaseDate = formatReleaseDate(metadata?.relaseDate);
 
-            {metadata ? (
-                <>
-                    <div className="flex gap-3">
-                        <img
-                            src={metadata.posterPath}
-                            alt={metadata.title}
-                            className="h-32 w-24 shrink-0 rounded-md border border-base-300 object-cover"
-                        />
-                        {metadata.backgroundPath ? (
-                            <img
-                                src={metadata.backgroundPath}
-                                alt={`${metadata.title} background`}
-                                className="h-32 min-w-0 flex-1 rounded-md border border-base-300 object-cover"
-                            />
-                        ) : (
-                            <div className="flex h-32 min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-base-300 bg-base-200">
-                                <ImageOff className="size-5 text-base-content/40" />
-                            </div>
-                        )}
-                    </div>
-                    <div className="mt-4 min-w-0">
-                        <div className="truncate font-semibold">{metadata.title}</div>
-                        <div className="mt-2 badge badge-outline">{metadata.mediaType.toUpperCase()}</div>
-                        <p className="mt-4 line-clamp-4 text-sm text-base-content/60">
-                            {metadata.overview || "Nincs overview adat."}
-                        </p>
-                    </div>
-                </>
-            ) : (
-                <div className="rounded-md border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
-                    Meg nincs metadata kivalasztva.
-                </div>
-            )}
+  return (
+    <Panel>
+      <PanelHeader
+        icon={Film}
+        title="Selected metadata"
+        description="The poster is uploaded as poster.jpg."
+      />
+
+      {metadata ? (
+        <div className="p-5">
+          <div className="flex gap-3">
+            <PosterImage
+              src={metadata.posterPath}
+              alt={metadata.title}
+              className="h-32 w-24 shrink-0 rounded-md border border-base-300"
+            />
+            <PosterImage
+              src={metadata.backgroundPath}
+              alt={`${metadata.title} background`}
+              className="h-32 min-w-0 flex-1 rounded-md border border-base-300"
+            />
+          </div>
+
+          <div className="mt-4 min-w-0">
+            <h3 className="truncate text-sm font-semibold text-base-content">
+              {metadata.title}
+            </h3>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-base-300 bg-base-200 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-base-content/70">
+                {metadata.mediaType || "unknown"}
+              </span>
+              {releaseDate && (
+                <span className="text-xs text-base-content/50">
+                  {releaseDate}
+                </span>
+              )}
+            </div>
+            <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-base-content/60">
+              {metadata.overview || "No overview available."}
+            </p>
+          </div>
         </div>
-    );
+      ) : (
+        <EmptyState
+          icon={Film}
+          title="No metadata selected"
+          description="Search for a title to attach a poster and background."
+        />
+      )}
+    </Panel>
+  );
 }
