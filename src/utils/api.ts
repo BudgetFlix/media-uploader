@@ -13,6 +13,8 @@ export function useApi() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const clearError = useCallback(() => setError(null), []);
+
     const execute = useCallback(
         async <T>(
             url: string,
@@ -70,5 +72,6 @@ export function useApi() {
         loading,
         error,
         execute,
+        clearError,
     };
 }

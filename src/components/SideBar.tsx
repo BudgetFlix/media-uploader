@@ -1,15 +1,17 @@
-import { Menu, Play, Upload } from "lucide-react";
+import { FolderOpen, Menu, Play, Upload } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navItems = [
   { to: "/", label: "Upload", icon: Upload, end: true },
+  { to: "/jobs", label: "Jobs", icon: FolderOpen, end: false },
 ];
 
 function SideBar({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const currentSection = "Upload";
+  const { pathname } = useLocation();
+  const currentSection = pathname === "/jobs" ? "Jobs" : "Upload";
 
   return (
     <div className="drawer lg:drawer-open min-h-screen bg-base-200">
