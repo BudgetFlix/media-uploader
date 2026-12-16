@@ -2,9 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tauri + React + Typescript</title>
+    <meta
+      name="description"
+      content="BudgetFlix Media Uploader — upload media to the SFTP inbox and register processing jobs."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <title>BudgetFlix Media Uploader</title>
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem("budgetflix-theme");
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = "budgetflix-" + theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = "budgetflix-light";
+        }
+      })();
+    </script>
   </head>
 
   <body>
