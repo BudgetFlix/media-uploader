@@ -492,6 +492,7 @@ pub async fn upload_sftp_job(
         "title": title,
         "type": video_type.to_uppercase(),
         "duration": duration_seconds,
+        "overview": metadata_overview.clone(),
         "metadata": {
             "title": metadata_title,
             "posterPath": poster_url,
